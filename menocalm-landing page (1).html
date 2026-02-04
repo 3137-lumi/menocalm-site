@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮安 MenoCalm - 重新定义更年期女性睡眠健康</title>
+    
+    <!-- 引入 React 和 Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 配置 Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            300: '#d6d3d1',
+                            400: '#a8a29e',
+                            500: '#78716c',
+                            600: '#57534e',
+                            700: '#44403c',
+                            800: '#292524',
+                            900: '#1c1917',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 隐藏滚动条但保留功能 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #FDFCFB;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- 图标组件 (替换 lucide-react 以便在单文件中运行) ---
+        const Icon = ({ children, className, ...props }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width="24" 
+                height="24" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className} 
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Moon = (props) => <Icon {...props}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></Icon>;
+        const Activity = (props) => <Icon {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></Icon>;
+        const Smartphone = (props) => <Icon {...props}><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></Icon>;
+        const Users = (props) => <Icon {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Icon>;
+        const ArrowRight = (props) => <Icon {...props}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></Icon>;
+        const Wind = (props) => <Icon {...props}><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></Icon>;
+        const Zap = (props) => <Icon {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></Icon>;
+        const Heart = (props) => <Icon {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></Icon>;
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></Icon>;
+        const PlayCircle = (props) => <Icon {...props}><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></Icon>;
+
+        // --- 主应用组件 ---
+        const App = () => {
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+          // 导航链接
+          const navLinks = [
+            { name: '核心技术', href: '#technology' },
+            { name: '智能硬件', href: '#hardware' },
+            { name: 'App服务', href: '#software' },
+            { name: '社区愿景', href: '#community' },
+          ];
+
+          return (
+            <div className="min-h-screen bg-[#FDFCFB] font-sans text-stone-800 selection:bg-orange-200">
+              {/* Navigation */}
+              <nav className="fixed w-full bg-white/70 backdrop-blur-xl z-50 border-b border-white/50 transition-all duration-300">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex justify-between h-20 items-center">
+                    {/* Logo - 修改部分开始 */}
+                    <div className="flex-shrink-0 flex items-center gap-3">
+                      {/* 这里使用您上传的Logo图片 */}
+                      <img 
+                        src="./menocalm_logo.png" 
+                        alt="Logo" 
+                        className="h-10 w-10 object-contain rounded-full shadow-lg shadow-orange-100" 
+                      />
+                      <span className="font-bold text-2xl tracking-tight text-stone-800">
+                        潮安<span className="font-light text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500">MenoCalm</span>
+                      </span>
+                    </div>
+                    {/* Logo - 修改部分结束 */}
+
+                    {/* Desktop Menu */}
+                    <div className="hidden md:flex items-center space-x-8">
+                      {navLinks.map((link) => (
+                        <a 
+                          key={link.name} 
+                          href={link.href} 
+                          className="text-stone-500 hover:text-orange-500 transition-colors font-medium text-sm tracking-wide"
+                        >
+                          {link.name}
+                        </a>
+                      ))}
+                    </div>
+
+                    {/* Mobile Menu Button */}
+                    <div className="md:hidden flex items-center">
+                      <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-stone-600">
+                        {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mobile Menu Dropdown */}
+                {isMenuOpen && (
+                  <div className="md:hidden bg-white/95 backdrop-blur-xl border-t border-stone-100 absolute w-full shadow-xl">
+                    <div className="px-4 pt-2 pb-6 space-y-2">
+                      {navLinks.map((link) => (
+                        <a 
+                          key={link.name} 
+                          href={link.href} 
+                          className="block px-3 py-4 text-base font-medium text-stone-600 hover:text-orange-500 hover:bg-orange-50 rounded-xl"
+                          onClick={() => setIsMenuOpen(false)}
+                        >
+                          {link.name}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </nav>
+
+              {/* Hero Section */}
+              <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+                {/* Background Decorative Mesh Gradients */}
+                <div className="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-gradient-to-b from-orange-100/60 to-pink-100/60 rounded-full blur-[100px] opacity-60 mix-blend-multiply animate-pulse-slow"></div>
+                <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-gradient-to-tr from-rose-100/50 to-orange-50/50 rounded-full blur-[80px] opacity-60 mix-blend-multiply"></div>
+                
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                  <div className="grid lg:grid-cols-2 gap-16 items-center">
+                    <div className="space-y-8">
+                      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-100/50 text-orange-600 text-sm font-semibold shadow-sm">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                        </span>
+                        重新定义更年期女性睡眠健康
+                      </div>
+                      <h1 className="text-5xl lg:text-7xl font-bold leading-[1.1] text-stone-900 tracking-tight">
+                        让更年期从 <br/>
+                        <span className="relative inline-block">
+                          <span className="relative z-10 text-stone-300 line-through decoration-4 decoration-stone-200">忍耐</span>
+                        </span> 走向 
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500 ml-3">支持</span>
+                      </h1>
+                      <p className="text-xl text-stone-500 max-w-xl leading-relaxed font-light">
+                        全球首款 AI 驱动的智能温度调节系统。通过皮肤电导信号<span className="font-semibold text-stone-700">提前17秒</span>预测潮热，主动干预，为您找回整晚安睡。
+                      </p>
+                      
+                      <div className="pt-8 flex items-center gap-6 text-sm text-stone-500 border-t border-stone-100 max-w-md mt-6">
+                        <div className="flex -space-x-3">
+                          {[1,2,3,4].map(i => (
+                            <div key={i} className="w-10 h-10 rounded-full bg-stone-100 border-2 border-white shadow-sm flex items-center justify-center overflow-hidden">
+                               <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i+25}`} alt="user" className="w-full h-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                        <div>
+                          <p className="font-bold text-stone-800">2,000+ 位女性</p>
+                          <p className="text-xs">已加入等待列表</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="relative perspective-1000">
+                      {/* Soft decorative ring behind image */}
+                      <div className="absolute inset-0 bg-gradient-to-tr from-orange-200 to-pink-200 rounded-[2rem] blur-2xl opacity-40 transform rotate-3 scale-105"></div>
+                      
+                      {/* Main Image Container */}
+                      <div className="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-orange-900/10 border-4 border-white aspect-[4/3] group">
+                         {/* Hero图片 */}
+                         <div className="absolute inset-0 bg-[url('./81286ef31f0243135ec63bdd49cc56c2.jpg')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-110"></div>
+                         {/* Warm Overlay */}
+                         <div className="absolute inset-0 bg-gradient-to-t from-stone-900/40 to-transparent mix-blend-overlay"></div>
+                         
+                         {/* Floating UI Card Mockup - Glassmorphism */}
+                         <div className="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur-md rounded-2xl p-5 shadow-xl border border-white/60 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-100 to-pink-100 flex items-center justify-center text-pink-500 shadow-inner">
+                                    <Activity size={24} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] text-orange-500 uppercase tracking-widest font-bold mb-0.5">AI 实时监测中</p>
+                                    <p className="text-base font-bold text-stone-800">检测到潮热前兆，正在启动柔风降温...</p>
+                                </div>
+                            </div>
+                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Stats / Empathy Section */}
+              <section className="py-20 bg-white relative">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="text-center mb-16">
+                    <h2 className="text-3xl font-bold text-stone-800">我们明白，这不仅仅是“出点汗”</h2>
+                    <p className="mt-4 text-stone-500 max-w-2xl mx-auto text-lg font-light">
+                      更年期健康是一个巨大的、未被满足的市场。<br/>数据告诉我们要正视它，而不是忽视它。
+                    </p>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-3 gap-8">
+                    {[
+                      { number: "80%", label: "的更年期女性", sub: "会经历潮热和盗汗症状" },
+                      { number: "7.4年", label: "持续时间中位数", sub: "如果不加干预，这漫长的困扰将伴随左右" },
+                      { number: "94%", label: "非药物干预需求", sub: "多数女性不愿使用激素治疗，寻求科技解法" }
+                    ].map((stat, index) => (
+                      <div key={index} className="p-10 bg-gradient-to-b from-orange-50/50 to-white rounded-3xl border border-orange-100 text-center hover:shadow-xl hover:shadow-orange-100/50 transition-all duration-300 group">
+                        <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-pink-500 mb-4 group-hover:scale-110 transition-transform">
+                          {stat.number}
+                        </div>
+                        <div className="text-xl font-bold text-stone-800 mb-3">{stat.label}</div>
+                        <p className="text-stone-500 text-sm leading-relaxed">{stat.sub}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Core Technology Section */}
+              <section id="technology" className="py-24 bg-[#1c1917] text-white relative overflow-hidden">
+                {/* Soft warm glows in the dark background */}
+                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[120px]"></div>
+                <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-pink-600/10 rounded-full blur-[120px]"></div>
+
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                  <div className="text-center mb-20">
+                    <h2 className="text-orange-400 font-bold tracking-widest uppercase text-sm mb-3">核心黑科技</h2>
+                    <h3 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-stone-400">不仅是降温，更是“先知”</h3>
+                    <p className="mt-6 text-stone-400 max-w-2xl mx-auto text-lg font-light">
+                      基于UMass Amherst团队研究，整合可穿戴数据与AI算法，实现潮热发作的闭环干预。
+                    </p>
+                  </div>
+
+                  <div className="grid md:grid-cols-4 gap-6 text-center">
+                    {[
+                      { 
+                        icon: <Activity className="w-8 h-8" />, 
+                        title: "01 监测", 
+                        desc: "可穿戴传感器持续检测皮肤电导信号与HRV变化。",
+                        color: "text-blue-400" 
+                      },
+                      { 
+                        icon: <Zap className="w-8 h-8" />, 
+                        title: "02 预测", 
+                        desc: "AI算法在用户主观感知前，平均提前17秒识别潮热信号。",
+                        color: "text-yellow-400"
+                      },
+                      { 
+                        icon: <Wind className="w-8 h-8" />, 
+                        title: "03 干预", 
+                        desc: "智能垫在潮热爆发前启动主动降温，无声无息化解不适。",
+                        color: "text-cyan-400"
+                      },
+                      { 
+                        icon: <Smartphone className="w-8 h-8" />, 
+                        title: "04 报告", 
+                        desc: "生成个性化睡眠与潮热报告，优化后续干预策略。",
+                        color: "text-pink-400"
+                      },
+                    ].map((step, idx) => (
+                      <div key={idx} className="bg-stone-900/50 backdrop-blur-md p-8 rounded-2xl border border-white/5 hover:border-orange-500/30 hover:bg-stone-800 transition-all duration-300 group">
+                        <div className={`w-16 h-16 mx-auto bg-stone-800 rounded-2xl rotate-3 group-hover:rotate-0 transition-all flex items-center justify-center mb-6 shadow-lg ${step.color}`}>
+                          {step.icon}
+                        </div>
+                        <h4 className="text-xl font-bold mb-3 text-stone-100">{step.title}</h4>
+                        <p className="text-stone-400 text-sm leading-relaxed">{step.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Highlight Stat */}
+                  <div className="mt-20 bg-gradient-to-r from-orange-900/30 to-pink-900/30 border border-white/10 rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-10 max-w-4xl mx-auto backdrop-blur-sm">
+                     <div className="text-center md:text-left">
+                       <p className="text-3xl font-bold text-white flex items-baseline gap-2 justify-center md:justify-start">
+                         平均提前 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500 text-5xl">17秒</span> 预警
+                       </p>
+                       <p className="text-stone-400 mt-2">识别准确率高达 <span className="text-white font-bold">82%</span></p>
+                     </div>
+                     <div className="h-16 w-px bg-white/10 hidden md:block"></div>
+                     <div className="text-center md:text-left flex-1">
+                       <p className="text-xl text-stone-300 font-light italic leading-relaxed">
+                         "算法捕捉到皮肤电导上升边缘，在身体发热前即刻降温，将不适感扼杀在摇篮中。"
+                       </p>
+                     </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Hardware Section */}
+              <section id="hardware" className="py-24 bg-gradient-to-b from-[#FFF5F5] to-[#FFF0EB]">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="grid lg:grid-cols-2 gap-20 items-center">
+                     <div className="order-2 lg:order-1 relative">
+                        <div className="absolute inset-0 bg-orange-400 blur-[60px] opacity-20 transform translate-x-10 translate-y-10 rounded-full"></div>
+                        <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white">
+                           {/* 硬件图片 */}
+                           <img 
+                             src="./81286ef31f0243135ec63bdd49cc56c2.jpg" 
+                             alt="Smart Bedding Detail" 
+                             className="w-full h-auto object-cover hover:scale-105 transition-transform duration-700"
+                           />
+                           <div className="absolute bottom-6 left-6 bg-white/80 backdrop-blur-md px-6 py-3 rounded-xl shadow-lg border border-white/50">
+                              <p className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">产品包含</p>
+                              <p className="text-sm font-bold text-stone-900">智能温控垫 + 可穿戴传感器</p>
+                           </div>
+                        </div>
+                     </div>
+                     <div className="order-1 lg:order-2">
+                        <div className="inline-block p-2 bg-orange-100 rounded-lg text-orange-600 mb-4"><Moon size={24}/></div>
+                        <h2 className="text-4xl font-bold text-stone-900 mb-6">隐形守护，整夜安眠</h2>
+                        <div className="space-y-8">
+                          {[
+                            { title: "液冷循环技术", desc: "摒弃风冷噪音，采用微流道液冷循环，提供深度、均匀且静音的温度调节。" },
+                            { title: "分体式设计", desc: "床垫与主机分离，超薄垫体无感融入您的床品，不改变原有睡眠习惯。" },
+                            { title: "精准控温", desc: "不仅仅是制冷。预冷、事件触发加强、事后渐退，模拟自然体温节律。" }
+                          ].map((feat, i) => (
+                            <div key={i} className="flex gap-5">
+                              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center shadow-lg shadow-orange-200">
+                                <span className="text-white text-sm font-bold">{i+1}</span>
+                              </div>
+                              <div>
+                                <h4 className="text-xl font-bold text-stone-800">{feat.title}</h4>
+                                <p className="text-stone-500 mt-2 leading-relaxed">{feat.desc}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                     </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* App & Software Section */}
+              <section id="software" className="py-24 bg-white relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-b from-pink-50 to-transparent rounded-full opacity-50 blur-3xl pointer-events-none"></div>
+
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                  <div className="grid lg:grid-cols-2 gap-20 items-center">
+                    <div className="space-y-10">
+                       <div>
+                          <h2 className="text-4xl font-bold text-stone-900 mb-4">MenoCalm App</h2>
+                          <h3 className="text-2xl text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500 font-semibold">您的全天候身心疗愈伙伴</h3>
+                       </div>
+                       <p className="text-stone-500 text-lg leading-relaxed">
+                         我们提供的不止是硬件，更是一套完整的身心支持系统。通过数据洞察与AI陪伴，舒缓更年期焦虑。
+                       </p>
+
+                       <div className="grid sm:grid-cols-2 gap-6">
+                          {[
+                            { icon: <Heart size={20} />, title: "AI 共情陪伴", desc: "基于大模型Agent，随时倾听您的情绪与烦恼。", color: "text-rose-500", bg: "bg-rose-50" },
+                            { icon: <Wind size={20} />, title: "调息冥想", desc: "专业睡前呼吸练习，帮助放松副交感神经。", color: "text-indigo-500", bg: "bg-indigo-50" },
+                            { icon: <Activity size={20} />, title: "智能睡眠报告", desc: "分析呼吸练习与潮热频率的相关性，改善看得见。", color: "text-teal-500", bg: "bg-teal-50" },
+                            { icon: <Users size={20} />, title: "情绪日记", desc: "记录与觉察情绪波动，更从容地拥抱生命新阶段。", color: "text-amber-500", bg: "bg-amber-50" },
+                          ].map((item, idx) => (
+                            <div key={idx} className="p-5 bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-md transition-shadow">
+                              <div className={`inline-flex p-3 ${item.bg} ${item.color} rounded-xl mb-3`}>
+                                {item.icon}
+                              </div>
+                              <h4 className="font-bold text-stone-800 mb-2">{item.title}</h4>
+                              <p className="text-sm text-stone-500 leading-relaxed">{item.desc}</p>
+                            </div>
+                          ))}
+                       </div>
+                    </div>
+
+                    {/* App UI 图片 */}
+                    <div className="relative mx-auto w-full max-w-sm">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-orange-200 to-pink-200 blur-3xl opacity-40 rounded-full"></div>
+                        <img 
+                            src="./menocalm_app_ui.jpg" 
+                            alt="MenoCalm App UI" 
+                            className="relative z-10 w-full h-auto rounded-[2.5rem] shadow-2xl border-8 border-stone-900 bg-stone-900 block"
+                        />
+                        {/* 如果图片加载失败的提示（用户不可见，调试用） */}
+                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center w-full px-4 -z-10">
+                            <p className="text-sm text-stone-400">请确保图片命名为 menocalm_app_ui.jpg</p>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Community & Media */}
+              <section id="community" className="py-24 bg-stone-50">
+                <div className="max-w-4xl mx-auto px-4 text-center">
+                  <div className="inline-block p-3 bg-white rounded-full shadow-sm mb-6">
+                    <Users className="text-orange-500 w-6 h-6" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-stone-800 mb-6">打破沉默，从社区开始</h2>
+                  <p className="text-xl text-stone-500 mb-12 font-light max-w-2xl mx-auto">
+                    我们致力于推动女性为中心的硬件创新，将更年期从一个"私人困扰"转化为"公共议题"。
+                  </p>
+
+                  {/* 社区 Banner 图片 - 高度调整为自动 */}
+                  <div className="mb-16 relative rounded-3xl overflow-hidden shadow-xl group">
+                      {/* 这里去掉了 h-96 md:h-[500px] 并使用了 h-auto */}
+                      <img 
+                        src="./menocalm_community.jpg" 
+                        alt="Community Gathering" 
+                        className="w-full h-auto object-contain transform transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent flex items-end justify-center pb-8">
+                         <p className="text-white text-lg font-medium tracking-wide">加入全球 11 亿女性的互助网络</p>
+                      </div>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-3 gap-6">
+                    {[
+                        {title: "科普教育", text: "联合妇科医生与KOL，在社媒平台普及机制与非药解决方案。", bg: "bg-orange-50"},
+                        {title: "Kickstarter", text: "即将在 Kickstarter 开启众筹。加入我们的出海计划。", bg: "bg-pink-50"},
+                        {title: "同路人社区", text: "建立互助社区。您不孤单，我们与全球11亿女性同行。", bg: "bg-purple-50"}
+                    ].map((card, i) => (
+                        <div key={i} className="bg-white p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-stone-100">
+                           <div className={`w-12 h-12 ${card.bg} rounded-full mx-auto mb-4 flex items-center justify-center`}>
+                                <span className="text-xl">✨</span>
+                           </div>
+                           <div className="text-stone-800 font-bold text-lg mb-3">{card.title}</div>
+                           <p className="text-sm text-stone-500 leading-relaxed">{card.text}</p>
+                        </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* CTA Section */}
+              <section className="py-24 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-pink-600"></div>
+                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10"></div>
+                <div className="absolute top-0 left-0 w-full h-full bg-white/5 backdrop-blur-[1px]"></div>
+                
+                <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+                  <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white tracking-tight">准备好拥抱舒适的夜晚了吗？</h2>
+                  <p className="text-xl text-orange-100 mb-12 font-light">
+                    成为首批体验者，获取早鸟优惠与最新的更年期健康资讯。
+                  </p>
+                  
+                  <form className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto bg-white/10 p-2 rounded-full backdrop-blur-md border border-white/20">
+                    <input 
+                      type="email" 
+                      placeholder="输入您的邮箱地址" 
+                      className="px-6 py-4 rounded-full text-stone-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-300 flex-grow placeholder:text-stone-400"
+                    />
+                    <button className="px-8 py-4 bg-stone-900 hover:bg-black text-white rounded-full font-bold shadow-lg transition-colors whitespace-nowrap cursor-pointer">
+                      加入等待列表
+                    </button>
+                  </form>
+                  <p className="mt-8 text-sm text-white/60">
+                    我们将保护您的隐私。随时可以取消订阅。
+                  </p>
+                </div>
+              </section>
+
+              {/* Footer */}
+              <footer className="bg-stone-50 text-stone-400 py-16 border-t border-stone-200">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="grid md:grid-cols-4 gap-12">
+                    <div className="col-span-1 md:col-span-1">
+                      <div className="flex items-center gap-2 mb-6">
+                        {/* Footer Logo - 同样替换 */}
+                        <img 
+                          src="./menocalm_logo.png" 
+                          alt="Logo" 
+                          className="h-8 w-8 object-contain rounded-full" 
+                        />
+                        <span className="font-bold text-xl text-stone-800">潮安 MenoCalm</span>
+                      </div>
+                      <p className="text-sm leading-relaxed mb-6">
+                        让每一位女性都能从容拥抱生命新阶段。
+                      </p>
+                      <div className="flex space-x-4">
+                        <div className="w-8 h-8 bg-white border border-stone-200 rounded-full flex items-center justify-center hover:border-orange-400 hover:text-orange-500 cursor-pointer transition text-stone-400 shadow-sm">
+                            <span className="text-[10px] font-bold">INS</span>
+                        </div>
+                        <div className="w-8 h-8 bg-white border border-stone-200 rounded-full flex items-center justify-center hover:border-orange-400 hover:text-orange-500 cursor-pointer transition text-stone-400 shadow-sm">
+                            <span className="text-[10px] font-bold">RED</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-stone-800 font-bold mb-6">产品</h4>
+                      <ul className="space-y-3 text-sm">
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">智能温控垫</a></li>
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">App 下载</a></li>
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">床品配件</a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="text-stone-800 font-bold mb-6">关于</h4>
+                      <ul className="space-y-3 text-sm">
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">品牌故事</a></li>
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">科学原理</a></li>
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">联系我们</a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="text-stone-800 font-bold mb-6">法律</h4>
+                      <ul className="space-y-3 text-sm">
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">隐私政策</a></li>
+                        <li><a href="#" className="hover:text-orange-500 transition-colors">服务条款</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="border-t border-stone-200 mt-16 pt-8 text-center text-xs text-stone-400">
+                    &copy; 2026 潮安 MenoCalm. All rights reserved.
+                  </div>
+                </div>
+              </footer>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
